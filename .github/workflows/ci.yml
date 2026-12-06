@@ -24,7 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: docker compose up --build --detach
-      - name: The server answers the four operations
+      - name: The server answers the operations
         run: |
           for i in $(seq 60); do curl -sf http://localhost:8080/fhir/metadata > /dev/null && break; sleep 2; done
           base=http://localhost:8080/fhir
@@ -33,5 +33,8 @@ jobs:
           curl -sf "$base/ValueSet/lab-diabetes/\$validate-code?system=http://loinc.org&code=4548-4" | jq -e '.parameter[] | select(.name == "result") | .valueBoolean'
           curl -sf "$base/CodeSystem/\$lookup?system=http://snomed.info/sct&code=709044004" | jq -e '.parameter[] | select(.name == "display") | .valueString == "Chronic kidney disease"'
           curl -sf "$base/ConceptMap/\$translate?system=http://hospital.example.org/fhir/CodeSystem/nord/lis&code=HBA1C" | jq -e '.parameter[] | select(.name == "result") | .valueBoolean'
+          curl -sf "$base/CodeSystem/\$validate-code?url=http://loinc.org&code=2339-0" | jq -e '.parameter[] | select(.name == "result") | .valueBoolean'
+          curl -sf "$base/ConceptMap/\$translate?system=http://loinc.org&code=4548-4&reverse=true" | jq -e '[.parameter[] | select(.name == "match")] | length == 2'
+          curl -sf "$base/ValueSet/ckd-icd10gm-staged/\$expand" | jq -e '.expansion.total == 5'
       - if: failure()
         run: docker compose logs

@@ -5,3 +5,5 @@ terminology:
   # Folder with a licensed release: loinc/Loinc.csv, icd10gm/*.xml (ClaML), snomed/sct2_Description_Snapshot*.txt (RF2).
   # Empty: the bundled samples are served.
   release-dir: ${TERMINOLOGY_RELEASE_DIR:}
+  # POST /admin/reload re-reads the release folder; it has no authentication, so it is off unless you turn it on.
+  admin-reload-enabled: ${TERMINOLOGY_ADMIN_RELOAD_ENABLED:false}

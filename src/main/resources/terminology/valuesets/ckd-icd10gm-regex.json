@@ -1,0 +1,12 @@
+{
+  "resourceType": "ValueSet",
+  "id": "ckd-icd10gm-regex",
+  "url": "https://github.com/yasssssssserrr/fhir-terminology-service/fhir/ValueSet/ckd-icd10gm-regex",
+  "name": "CkdIcd10gmRegex",
+  "title": "Chronic kidney disease, every N18 code of the loaded ICD-10-GM (example)",
+  "status": "draft",
+  "experimental": true,
+  "description": "Example value set: every code of the loaded ICD-10-GM that matches the regular expression for category N18, so it follows the loaded release.",
+  "compose": { "include": [ { "system": "http://fhir.de/CodeSystem/bfarm/icd-10-gm",
+    "filter": [ { "property": "code", "op": "regex", "value": "^N18(\\..*)?$" } ] } ] }
+}

@@ -1,0 +1,16 @@
+{
+  "resourceType": "ValueSet",
+  "id": "ckd-icd10gm-staged",
+  "url": "https://github.com/yasssssssserrr/fhir-terminology-service/fhir/ValueSet/ckd-icd10gm-staged",
+  "name": "CkdIcd10gmStaged",
+  "title": "Chronic kidney disease with a stage (ICD-10-GM, example)",
+  "status": "draft",
+  "experimental": true,
+  "description": "Example value set: the N18 codes except the 'other' (N18.8-) and 'unspecified' (N18.9) ones.",
+  "compose": {
+    "include": [ { "system": "http://fhir.de/CodeSystem/bfarm/icd-10-gm",
+      "filter": [ { "property": "code", "op": "regex", "value": "^N18(\\..*)?$" } ] } ],
+    "exclude": [ { "system": "http://fhir.de/CodeSystem/bfarm/icd-10-gm",
+      "filter": [ { "property": "code", "op": "regex", "value": "^N18\\.[89].*" } ] } ]
+  }
+}

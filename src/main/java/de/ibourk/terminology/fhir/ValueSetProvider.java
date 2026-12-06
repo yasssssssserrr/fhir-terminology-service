@@ -10,7 +10,7 @@ import ca.uhn.fhir.rest.param.UriParam;
 import ca.uhn.fhir.rest.server.IResourceProvider;
 import ca.uhn.fhir.rest.server.exceptions.InvalidRequestException;
 import ca.uhn.fhir.rest.server.exceptions.ResourceNotFoundException;
-import de.ibourk.terminology.TerminologyStore;
+import de.ibourk.terminology.TerminologyRegistry;
 import java.util.List;
 import org.hl7.fhir.r4.model.Coding;
 import org.hl7.fhir.r4.model.IdType;
@@ -21,11 +21,11 @@ import org.hl7.fhir.r4.model.UriType;
 import org.hl7.fhir.r4.model.ValueSet;
 
 class ValueSetProvider implements IResourceProvider {
-    private final TerminologyStore store;
+    private final TerminologyRegistry registry;
     private final TerminologyOperations operations;
 
-    ValueSetProvider(TerminologyStore store, TerminologyOperations operations) {
-        this.store = store;
+    ValueSetProvider(TerminologyRegistry registry, TerminologyOperations operations) {
+        this.registry = registry;
         this.operations = operations;
     }
 
@@ -36,13 +36,13 @@ class ValueSetProvider implements IResourceProvider {
 
     @Read
     public ValueSet read(@IdParam IdType id) {
-        return store.valueSetById(id.getIdPart()).map(ValueSet::copy)
+        return registry.store().valueSetById(id.getIdPart()).map(ValueSet::copy)
                 .orElseThrow(() -> new ResourceNotFoundException(id));
     }
 
     @Search
     public List<ValueSet> search(@OptionalParam(name = "url") UriParam url) {
-        return store.valueSets().stream()
+        return registry.store().valueSets().stream()
                 .filter(v -> url == null || url.getValue().equals(v.getUrl())).map(ValueSet::copy).toList();
     }
 
@@ -86,7 +86,7 @@ class ValueSetProvider implements IResourceProvider {
     }
 
     private ValueSet byUrl(UriType url) {
-        return store.valueSet(url.getValue())
+        return registry.store().valueSet(url.getValue())
                 .orElseThrow(() -> new ResourceNotFoundException("Unknown value set " + url.getValue()));
     }
 

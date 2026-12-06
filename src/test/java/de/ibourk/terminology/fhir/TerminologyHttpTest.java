@@ -228,7 +228,7 @@ class TerminologyHttpTest {
                 get("ConceptMap/$translate?system=" + q(NORD_LIS) + "&code=HBA1C&targetsystem=" + q(LOINC)));
         assertThat(param(out, "result")).isEqualTo("true");
         var match = out.getParameter("match").getPart();
-        assertThat(match).extracting(p -> p.getName()).containsExactly("equivalence", "concept", "source");
+        assertThat(match).extracting(p -> p.getName()).containsExactly("equivalence", "concept", "source", "comment");
         var concept = (org.hl7.fhir.r4.model.Coding) match.get(1).getValue();
         assertThat(concept.getSystem()).isEqualTo(LOINC);
         assertThat(concept.getCode()).isEqualTo("4548-4");
@@ -284,6 +284,135 @@ class TerminologyHttpTest {
     @Test
     void translateOfAnUnknownMapIs404() throws Exception {
         assertThat(get("ConceptMap/$translate?url=" + q("http://example.org/x") + "&system=a&code=b").statusCode()).isEqualTo(404);
+    }
+
+    // ---- CodeSystem/$validate-code
+
+    @Test
+    void codeSystemValidateCodeByTypeAndInstance() throws Exception {
+        Parameters ok = parse(Parameters.class, get("CodeSystem/$validate-code?url=" + q(LOINC) + "&code=2339-0"));
+        assertThat(param(ok, "result")).isEqualTo("true");
+        assertThat(param(ok, "display")).isEqualTo("Glucose [Mass/volume] in Blood");
+        Parameters bySystem = parse(Parameters.class, get("CodeSystem/$validate-code?system=" + q(ICD)
+                + "&code=N18.3&display=" + q(" chronische nierenkrankheit,  STADIUM 3")));
+        assertThat(param(bySystem, "result")).isEqualTo("true");
+        Parameters byId = parse(Parameters.class, get("CodeSystem/snomed-ct/$validate-code?code=709044004"));
+        assertThat(param(byId, "result")).isEqualTo("true");
+    }
+
+    @Test
+    void codeSystemValidateCodeReportsWrongDisplayAndUnknownCode() throws Exception {
+        Parameters wrong = parse(Parameters.class, get("CodeSystem/$validate-code?url=" + q(LOINC) + "&code=2339-0&display=Nope"));
+        assertThat(param(wrong, "result")).isEqualTo("false");
+        assertThat(param(wrong, "message")).contains("Wrong display");
+        assertThat(param(wrong, "display")).isEqualTo("Glucose [Mass/volume] in Blood");
+        Parameters unknown = parse(Parameters.class, get("CodeSystem/$validate-code?url=" + q(LOINC) + "&code=0000-0"));
+        assertThat(param(unknown, "result")).isEqualTo("false");
+        assertThat(param(unknown, "message")).contains("0000-0").contains("not in the code system");
+    }
+
+    @Test
+    void codeSystemValidateCodeErrors() throws Exception {
+        assertThat(get("CodeSystem/$validate-code?url=" + q("http://example.org/x") + "&code=1").statusCode()).isEqualTo(404);
+        assertThat(get("CodeSystem/$validate-code?url=" + q(LOINC)).statusCode()).isEqualTo(400);
+        assertThat(get("CodeSystem/$validate-code?code=2339-0").statusCode()).isEqualTo(400);
+        assertThat(get("CodeSystem/nope/$validate-code?code=1").statusCode()).isEqualTo(404);
+    }
+
+    @Test
+    void codeSystemValidateCodeWithPostedCoding() throws Exception {
+        String body = """
+                {"resourceType":"Parameters","parameter":[
+                  {"name":"url","valueUri":"%s"},
+                  {"name":"coding","valueCoding":{"system":"%s","code":"U07.1","display":"COVID-19, Virus nachgewiesen"}}]}
+                """.formatted(ICD, ICD);
+        assertThat(param(parse(Parameters.class, post("CodeSystem/$validate-code", body)), "result")).isEqualTo("true");
+        String codeOnly = """
+                {"resourceType":"Parameters","parameter":[
+                  {"name":"url","valueUri":"%s"},{"name":"code","valueString":"U07.1"},{"name":"display","valueString":"x"}]}
+                """.formatted(ICD);
+        assertThat(param(parse(Parameters.class, post("CodeSystem/$validate-code", codeOnly)), "result")).isEqualTo("false");
+    }
+
+    // ---- reverse $translate
+
+    private static List<org.hl7.fhir.r4.model.Coding> concepts(Parameters p) {
+        return p.getParameter().stream().filter(x -> x.getName().equals("match"))
+                .map(x -> (org.hl7.fhir.r4.model.Coding) x.getPart().stream().filter(y -> y.getName().equals("concept")).findFirst().orElseThrow().getValue())
+                .toList();
+    }
+
+    @Test
+    void reverseTranslateReturnsTheLocalCodeOfEveryHospitalWithItsUnit() throws Exception {
+        Parameters out = parse(Parameters.class, get("ConceptMap/$translate?system=" + q(LOINC) + "&code=4548-4&reverse=true"));
+        assertThat(param(out, "result")).isEqualTo("true");
+        assertThat(concepts(out)).extracting(c -> c.getSystem() + "#" + c.getCode()).containsExactlyInAnyOrder(
+                "http://hospital.example.org/fhir/CodeSystem/nord/lis#HBA1C",
+                "http://hospital.example.org/fhir/CodeSystem/sued/lis#GLYCO");
+        var comments = out.getParameter().stream().filter(p -> p.getName().equals("match"))
+                .flatMap(p -> p.getPart().stream()).filter(p -> p.getName().equals("comment"))
+                .map(p -> p.getValue().primitiveValue()).toList();
+        assertThat(comments).containsOnly("UCUM unit: %");
+        assertThat(concepts(out)).extracting(c -> c.getDisplay()).containsExactlyInAnyOrder("HbA1c", "Glykohämoglobin A1c");
+    }
+
+    @Test
+    void reverseTranslateDoesNotReturnPendingMappingsAndCanBeRestrictedToATargetSystem() throws Exception {
+        Parameters acr = parse(Parameters.class, get("ConceptMap/$translate?system=" + q(LOINC) + "&code=14959-1&reverse=true"));
+        assertThat(concepts(acr)).extracting(c -> c.getCode()).containsExactly("UACR"); // sued ACR-U is pending
+        Parameters sued = parse(Parameters.class, get("ConceptMap/$translate?system=" + q(LOINC)
+                + "&code=4548-4&reverse=true&targetsystem=" + q("http://hospital.example.org/fhir/CodeSystem/sued/lis")));
+        assertThat(concepts(sued)).extracting(c -> c.getCode()).containsExactly("GLYCO");
+        Parameters none = parse(Parameters.class, get("ConceptMap/$translate?system=" + q(LOINC) + "&code=0000-0&reverse=true"));
+        assertThat(param(none, "result")).isEqualTo("false");
+        assertThat(param(none, "message")).contains("(reverse)");
+    }
+
+    @Test
+    void reverseTranslateTurnsTheEquivalenceAround() throws Exception {
+        Parameters eq = parse(Parameters.class, get("ConceptMap/$translate?system=" + q(SNOMED) + "&code=433144002&reverse=true"));
+        assertThat(concepts(eq).get(0).getCode()).isEqualTo("N18.3");
+        assertThat(concepts(eq).get(0).getDisplay()).isEqualTo("Chronische Nierenkrankheit, Stadium 3");
+        assertThat(eq.getParameter("match").getPart().get(0).getValue().primitiveValue()).isEqualTo("equivalent");
+        // E87.1 -> 89627008 is "narrower", so the way back is "wider"; E78.0 -> 13644009 is "wider", back is "narrower"
+        Parameters back = parse(Parameters.class, get("ConceptMap/$translate?system=" + q(SNOMED) + "&code=89627008&reverse=true"));
+        assertThat(back.getParameter("match").getPart().get(0).getValue().primitiveValue()).isEqualTo("wider");
+        Parameters back2 = parse(Parameters.class, get("ConceptMap/$translate?system=" + q(SNOMED) + "&code=13644009&reverse=true"));
+        assertThat(back2.getParameter("match").getPart().get(0).getValue().primitiveValue()).isEqualTo("narrower");
+    }
+
+    @Test
+    void reverseTranslateByInstanceAndPost() throws Exception {
+        String body = """
+                {"resourceType":"Parameters","parameter":[
+                  {"name":"system","valueUri":"%s"},{"name":"code","valueCode":"709044004"},{"name":"reverse","valueBoolean":true}]}
+                """.formatted(SNOMED);
+        Parameters out = parse(Parameters.class, post("ConceptMap/icd10gm-to-snomed-example/$translate", body));
+        assertThat(concepts(out)).extracting(c -> c.getCode()).containsExactly("N18.9");
+    }
+
+    // ---- ValueSet filters over HTTP
+
+    @Test
+    void expandsARegexFilteredAndAnExcludingValueSet() throws Exception {
+        ValueSet regex = parse(ValueSet.class, get(expand("ckd-icd10gm-regex", "")));
+        ValueSet enumerated = parse(ValueSet.class, get(expand("ckd-icd10gm", "")));
+        assertThat(regex.getExpansion().getContains()).extracting(c -> c.getCode())
+                .containsExactlyElementsOf(enumerated.getExpansion().getContains().stream().map(c -> c.getCode()).toList());
+        ValueSet staged = parse(ValueSet.class, get(expand("ckd-icd10gm-staged", "")));
+        assertThat(staged.getExpansion().getContains()).extracting(c -> c.getCode())
+                .containsExactly("N18.1", "N18.2", "N18.3", "N18.4", "N18.5");
+        Parameters in = parse(Parameters.class, get("ValueSet/ckd-icd10gm-staged/$validate-code?system=" + q(ICD) + "&code=N18.3"));
+        Parameters out = parse(Parameters.class, get("ValueSet/ckd-icd10gm-staged/$validate-code?system=" + q(ICD) + "&code=N18.9"));
+        assertThat(param(in, "result")).isEqualTo("true");
+        assertThat(param(out, "result")).isEqualTo("false");
+    }
+
+    @Test
+    void theAdminReloadEndpointDoesNotExistByDefault() throws Exception {
+        var response = http.send(HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/admin/reload"))
+                .POST(HttpRequest.BodyPublishers.noBody()).build(), HttpResponse.BodyHandlers.ofString());
+        assertThat(response.statusCode()).isEqualTo(404);
     }
 
     // ---- search

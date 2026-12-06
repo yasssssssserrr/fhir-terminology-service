@@ -1,7 +1,6 @@
 package de.ibourk.terminology;
 
 import de.ibourk.terminology.fhir.FhirServlet;
-import de.ibourk.terminology.load.TerminologyLoader;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -14,18 +13,18 @@ import org.springframework.context.annotation.Configuration;
 class FhirConfig {
 
     @Bean
-    TerminologyStore terminologyStore(@Value("${terminology.release-dir:}") String releaseDir) throws IOException {
-        if (releaseDir.isBlank()) return TerminologyLoader.load(null);
+    TerminologyRegistry terminologyRegistry(@Value("${terminology.release-dir:}") String releaseDir) throws IOException {
+        if (releaseDir.isBlank()) return new TerminologyRegistry(null);
         Path dir = Path.of(releaseDir);
         if (!Files.isDirectory(dir)) {
             throw new IllegalStateException("terminology.release-dir is not a folder: " + dir.toAbsolutePath());
         }
-        return TerminologyLoader.load(dir);
+        return new TerminologyRegistry(dir);
     }
 
     @Bean
-    ServletRegistrationBean<FhirServlet> fhirServlet(TerminologyStore store) {
-        ServletRegistrationBean<FhirServlet> bean = new ServletRegistrationBean<>(new FhirServlet(store), "/fhir/*");
+    ServletRegistrationBean<FhirServlet> fhirServlet(TerminologyRegistry registry) {
+        ServletRegistrationBean<FhirServlet> bean = new ServletRegistrationBean<>(new FhirServlet(registry), "/fhir/*");
         bean.setLoadOnStartup(1);
         return bean;
     }
