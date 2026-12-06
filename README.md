@@ -123,6 +123,10 @@ Operations also take `POST` with a `Parameters` resource, and the type-level cal
 - **One version per code system**, held in memory (code and display of every concept, so a full LOINC release needs a few hundred MB of heap at most; not measured on a real release). A reload replaces everything; there is no persistence.
 - **No authentication or TLS**, as with the pipeline's own server; put it behind a gateway before sharing it. The licences of the code systems usually forbid serving them to unlicensed users.
 
+## Related projects
+
+The local lab mapping is a copy of the table of [hl7v2-fhir-omop-pipeline](https://github.com/yasssssssserrr/hl7v2-fhir-omop-pipeline), which does not call this service. [fhir-isik-mii-validator](https://github.com/yasssssssserrr/fhir-isik-mii-validator) can use a terminology server through `--tx-server`; not yet tried with this one. See [how the projects relate](https://github.com/yasssssssserrr/yasssssssserrr#how-the-projects-relate).
+
 ## License
 
 [MIT](LICENSE) © Yasser Ibourk. The MIT licence covers the code in this repository, not the terminology content: see the copyright statements in the `CodeSystem` resources.
