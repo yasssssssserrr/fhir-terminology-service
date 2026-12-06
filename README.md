@@ -125,7 +125,7 @@ Operations also take `POST` with a `Parameters` resource, and the type-level cal
 
 ## Related projects
 
-The local lab mapping is a copy of the table of [hl7v2-fhir-omop-pipeline](https://github.com/yasssssssserrr/hl7v2-fhir-omop-pipeline), which does not call this service. [fhir-isik-mii-validator](https://github.com/yasssssssserrr/fhir-isik-mii-validator) can use a terminology server through `--tx-server`; not yet tried with this one. See [how the projects relate](https://github.com/yasssssssserrr/yasssssssserrr#how-the-projects-relate).
+The local lab mapping is a copy of the table of [hl7v2-fhir-omop-pipeline](https://github.com/yasssssssserrr/hl7v2-fhir-omop-pipeline), which does not call this service. [fhir-isik-mii-validator](https://github.com/yasssssssserrr/fhir-isik-mii-validator) can use a terminology server through `--tx-server`. Tried once by hand with the validator's CLI against the sample data: known codes pass, a wrong display is a warning, codes outside the sample are errors. See [how the projects relate](https://github.com/yasssssssserrr/yasssssssserrr#how-the-projects-relate).
 
 ## License
 

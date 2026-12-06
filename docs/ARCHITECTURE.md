@@ -67,7 +67,7 @@ curl "http://localhost:8080/fhir/ConceptMap/\$translate?system=http://hospital.e
     {"name":"source","valueUri":"https://github.com/yasssssssserrr/fhir-terminology-service/fhir/ConceptMap/local-lab-to-loinc"}]}]}
 ```
 
-`result: false` is the pipeline's "no approved mapping": keep the local coding and let the dashboard list the code as awaiting review. The unit still comes from the match comment or the pipeline's own table; the ConceptMap maps codes, not units. The same server could serve as the terminology server of the HAPI FHIR Validator (the pipeline's MII profile test currently reports LOINC and UCUM as unknown code systems); that is not tried here.
+`result: false` is the pipeline's "no approved mapping": keep the local coding and let the dashboard list the code as awaiting review. The unit still comes from the match comment or the pipeline's own table; the ConceptMap maps codes, not units. The same server works as the terminology server of the [fhir-isik-mii-validator](https://github.com/yasssssssserrr/fhir-isik-mii-validator) CLI (`--tx-server`), tried once by hand on the sample data: it calls `CodeSystem/$validate-code`, a code of the sample passes, a wrong display is a warning with this server's message, and a code outside the sample is an error, so a real check needs a release. The pipeline's MII profile test, which reports LOINC and UCUM as unknown code systems, was not tried with it.
 
 ## What a production deployment would add
 
