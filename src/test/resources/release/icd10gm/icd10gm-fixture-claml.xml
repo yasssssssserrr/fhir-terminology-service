@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE ClaML SYSTEM "ClaML.dtd">
+<ClaML version="2.0.0">
+  <Meta name="titleLong" value="ICD-10-GM test fixture"/>
+  <Class code="IV" kind="chapter">
+    <Rubric kind="preferred"><Label xml:lang="de">Fixture Kapitel</Label></Rubric>
+  </Class>
+  <Class code="E11" kind="category">
+    <Rubric kind="preferred"><Label xml:lang="de">Fixture Kategorie</Label></Rubric>
+    <Rubric kind="inclusion"><Label xml:lang="de">Nicht der bevorzugte Text</Label></Rubric>
+  </Class>
+  <Class code="E11.9" kind="category">
+    <Rubric kind="preferred"><Label xml:lang="de">Fixture   Kode mit <Reference>Verweis</Reference> und
+      Zeilenumbruch</Label></Rubric>
+  </Class>
+</ClaML>

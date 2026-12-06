@@ -1,0 +1,11 @@
+{
+  "resourceType": "ValueSet",
+  "id": "lab-renal-function",
+  "url": "https://github.com/yasssssssserrr/fhir-terminology-service/fhir/ValueSet/lab-renal-function",
+  "name": "LabRenalFunction",
+  "title": "Renal function laboratory tests (LOINC, example)",
+  "status": "draft",
+  "experimental": true,
+  "description": "Example value set: creatinine, urea nitrogen, eGFR and urine albumin/creatinine ratio, drawn from the sample LOINC concepts.",
+  "compose": { "include": [ { "system": "http://loinc.org", "concept": [ {"code":"38483-4"},{"code":"2160-0"},{"code":"6299-2"},{"code":"3094-0"},{"code":"33914-3"},{"code":"62238-1"},{"code":"14959-1"},{"code":"9318-7"} ] } ] }
+}

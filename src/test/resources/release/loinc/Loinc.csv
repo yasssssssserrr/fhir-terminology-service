@@ -1,0 +1,4 @@
+LOINC_NUM,COMPONENT,PROPERTY,LONG_COMMON_NAME,STATUS
+99990-1,"Fixture, one",MCnc,"Fixture concept, with a comma and ""quotes""",ACTIVE
+99991-9,Two,MCnc,"Fixture concept
+with a line break",DEPRECATED

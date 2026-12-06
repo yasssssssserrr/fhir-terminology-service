@@ -1,0 +1,11 @@
+services:
+  terminology:
+    build: .
+    ports:
+      - "8080:8080"
+    # To serve licensed releases instead of the samples, put them in ./releases
+    # (loinc/Loinc.csv, icd10gm/*.xml, snomed/sct2_Description_Snapshot*.txt) and uncomment:
+    # environment:
+    #   TERMINOLOGY_RELEASE_DIR: /releases
+    # volumes:
+    #   - ./releases:/releases:ro

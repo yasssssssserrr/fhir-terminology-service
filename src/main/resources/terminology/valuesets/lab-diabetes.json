@@ -1,0 +1,11 @@
+{
+  "resourceType": "ValueSet",
+  "id": "lab-diabetes",
+  "url": "https://github.com/yasssssssserrr/fhir-terminology-service/fhir/ValueSet/lab-diabetes",
+  "name": "LabDiabetes",
+  "title": "Glucose and HbA1c laboratory tests (LOINC, example)",
+  "status": "draft",
+  "experimental": true,
+  "description": "Example value set: glucose and HbA1c tests, drawn from the sample LOINC concepts.",
+  "compose": { "include": [ { "system": "http://loinc.org", "concept": [ {"code":"2339-0"},{"code":"2345-7"},{"code":"1558-6"},{"code":"4548-4"},{"code":"17856-6"} ] } ] }
+}

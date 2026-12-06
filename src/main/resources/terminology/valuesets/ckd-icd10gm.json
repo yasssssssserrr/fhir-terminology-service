@@ -1,0 +1,11 @@
+{
+  "resourceType": "ValueSet",
+  "id": "ckd-icd10gm",
+  "url": "https://github.com/yasssssssserrr/fhir-terminology-service/fhir/ValueSet/ckd-icd10gm",
+  "name": "CkdIcd10gm",
+  "title": "Chronic kidney disease (ICD-10-GM, example)",
+  "status": "draft",
+  "experimental": true,
+  "description": "Example value set: the N18 codes of the sample ICD-10-GM concepts.",
+  "compose": { "include": [ { "system": "http://fhir.de/CodeSystem/bfarm/icd-10-gm", "concept": [ {"code":"N18.1"},{"code":"N18.2"},{"code":"N18.3"},{"code":"N18.4"},{"code":"N18.5"},{"code":"N18.80"},{"code":"N18.89"},{"code":"N18.9"} ] } ] }
+}

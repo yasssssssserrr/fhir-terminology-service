@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    name: Build and test (Java)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - run: ./mvnw -B verify
+
+  compose:
+    name: Docker Compose (smoke test)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose up --build --detach
+      - name: The server answers the four operations
+        run: |
+          for i in $(seq 60); do curl -sf http://localhost:8080/fhir/metadata > /dev/null && break; sleep 2; done
+          base=http://localhost:8080/fhir
+          curl -sf "$base/metadata" | jq -e '.resourceType == "CapabilityStatement"'
+          curl -sf "$base/ValueSet/lab-diabetes/\$expand" | jq -e '.expansion.total == 5'
+          curl -sf "$base/ValueSet/lab-diabetes/\$validate-code?system=http://loinc.org&code=4548-4" | jq -e '.parameter[] | select(.name == "result") | .valueBoolean'
+          curl -sf "$base/CodeSystem/\$lookup?system=http://snomed.info/sct&code=709044004" | jq -e '.parameter[] | select(.name == "display") | .valueString == "Chronic kidney disease"'
+          curl -sf "$base/ConceptMap/\$translate?system=http://hospital.example.org/fhir/CodeSystem/nord/lis&code=HBA1C" | jq -e '.parameter[] | select(.name == "result") | .valueBoolean'
+      - if: failure()
+        run: docker compose logs

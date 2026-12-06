@@ -1,0 +1,37 @@
+{
+  "resourceType": "ConceptMap",
+  "id": "icd10gm-to-snomed-example",
+  "url": "https://github.com/yasssssssserrr/fhir-terminology-service/fhir/ConceptMap/icd10gm-to-snomed-example",
+  "name": "Icd10gmToSnomedExample",
+  "title": "ICD-10-GM to SNOMED CT (illustrative example, not an official map)",
+  "status": "draft",
+  "experimental": true,
+  "description": "Illustrative example only. Hand-made by the repository author for the sample concepts, not clinically validated and not derived from a published map. No openly usable ICD-10-GM to SNOMED CT map was found; do not use for patient data. The equivalence values are the author's judgement.",
+  "sourceUri": "http://fhir.de/CodeSystem/bfarm/icd-10-gm",
+  "targetUri": "http://snomed.info/sct",
+  "group": [ {
+    "source": "http://fhir.de/CodeSystem/bfarm/icd-10-gm",
+    "target": "http://snomed.info/sct",
+    "element": [
+      { "code": "N18.1", "target": [ { "code": "431855005", "equivalence": "equivalent" } ] },
+      { "code": "N18.2", "target": [ { "code": "431856006", "equivalence": "equivalent" } ] },
+      { "code": "N18.3", "target": [ { "code": "433144002", "equivalence": "equivalent" } ] },
+      { "code": "N18.4", "target": [ { "code": "431857002", "equivalence": "equivalent" } ] },
+      { "code": "N18.5", "target": [ { "code": "433146000", "equivalence": "equivalent" } ] },
+      { "code": "N18.9", "target": [ { "code": "709044004", "equivalence": "equivalent" } ] },
+      { "code": "N19", "target": [ { "code": "42399005", "equivalence": "equivalent" } ] },
+      { "code": "E78.0", "target": [ { "code": "13644009", "equivalence": "wider" } ] },
+      { "code": "E78.2", "target": [ { "code": "267434003", "equivalence": "equivalent" } ] },
+      { "code": "E78.5", "target": [ { "code": "55822004", "equivalence": "equivalent" } ] },
+      { "code": "E87.1", "target": [ { "code": "89627008", "equivalence": "narrower" } ] },
+      { "code": "E87.5", "target": [ { "code": "14140009", "equivalence": "equivalent" } ] },
+      { "code": "E87.6", "target": [ { "code": "43339004", "equivalence": "equivalent" } ] },
+      { "code": "D64.9", "target": [ { "code": "271737000", "equivalence": "equivalent" } ] },
+      { "code": "I50.9", "target": [ { "code": "84114007", "equivalence": "equivalent" } ] },
+      { "code": "J18.9", "target": [ { "code": "233604007", "equivalence": "equivalent" } ] },
+      { "code": "U07.1", "target": [ { "code": "840539006", "equivalence": "equivalent" } ] },
+      { "code": "R80", "target": [ { "code": "29738008", "equivalence": "wider" } ] },
+      { "code": "E03.9", "target": [ { "code": "40930008", "equivalence": "equivalent" } ] }
+    ]
+  } ]
+}
