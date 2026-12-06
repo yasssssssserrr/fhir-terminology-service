@@ -1,0 +1,7 @@
+{
+  "resourceType": "Observation",
+  "id": "unknown-code",
+  "status": "final",
+  "code": { "coding": [ { "system": "http://loinc.org", "code": "0000-0", "display": "Not a LOINC code" } ] },
+  "valueQuantity": { "value": 0.9, "unit": "mg/dL", "system": "http://unitsofmeasure.org", "code": "mg/dL" }
+}
