@@ -44,6 +44,15 @@ class ReleaseFolderHttpTest {
     }
 
     @Test
+    void reverseTranslateTurnsNarrowerIntoWider() throws Exception {
+        Parameters out = FhirContext.forR4Cached().newJsonParser().parseResource(Parameters.class,
+                get("ConceptMap/$translate?system=http%3A%2F%2Fsnomed.info%2Fsct&code=99999001&reverse=true"));
+        var match = out.getParameter("match").getPart();
+        assertThat(match.get(0).getValue().primitiveValue()).isEqualTo("wider");
+        assertThat(((org.hl7.fhir.r4.model.Coding) match.get(1).getValue()).getCode()).isEqualTo("E11");
+    }
+
+    @Test
     void valueSetsThatNameMissingCodesExpandToWhatExists() throws Exception {
         var vs = FhirContext.forR4Cached().newJsonParser().parseResource(org.hl7.fhir.r4.model.ValueSet.class,
                 get("ValueSet/lab-diabetes/$expand"));

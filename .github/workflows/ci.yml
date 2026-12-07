@@ -31,7 +31,7 @@ jobs:
           curl -sf "$base/metadata" | jq -e '.resourceType == "CapabilityStatement"'
           curl -sf "$base/ValueSet/lab-diabetes/\$expand" | jq -e '.expansion.total == 5'
           curl -sf "$base/ValueSet/lab-diabetes/\$validate-code?system=http://loinc.org&code=4548-4" | jq -e '.parameter[] | select(.name == "result") | .valueBoolean'
-          curl -sf "$base/CodeSystem/\$lookup?system=http://snomed.info/sct&code=709044004" | jq -e '.parameter[] | select(.name == "display") | .valueString == "Chronic kidney disease"'
+          curl -sf "$base/CodeSystem/\$lookup?system=http://fhir.de/CodeSystem/bfarm/icd-10-gm&code=N18.3" | jq -e '.parameter[] | select(.name == "display") | .valueString == "Chronische Nierenkrankheit, Stadium 3"'
           curl -sf "$base/ConceptMap/\$translate?system=http://hospital.example.org/fhir/CodeSystem/nord/lis&code=HBA1C" | jq -e '.parameter[] | select(.name == "result") | .valueBoolean'
           curl -sf "$base/CodeSystem/\$validate-code?url=http://loinc.org&code=2339-0" | jq -e '.parameter[] | select(.name == "result") | .valueBoolean'
           curl -sf "$base/ConceptMap/\$translate?system=http://loinc.org&code=4548-4&reverse=true" | jq -e '[.parameter[] | select(.name == "match")] | length == 2'

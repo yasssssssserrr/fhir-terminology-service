@@ -1,0 +1,13 @@
+{
+  "resourceType": "ConceptMap",
+  "id": "fixture-map",
+  "url": "http://example.org/fhir/ConceptMap/fixture-map",
+  "status": "draft",
+  "experimental": true,
+  "description": "Test fixture with made-up codes: E11 is narrower than fixture concept 99999001.",
+  "group": [ {
+    "source": "http://fhir.de/CodeSystem/bfarm/icd-10-gm",
+    "target": "http://snomed.info/sct",
+    "element": [ { "code": "E11", "target": [ { "code": "99999001", "equivalence": "narrower" } ] } ]
+  } ]
+}

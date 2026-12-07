@@ -37,7 +37,7 @@ flowchart LR
 | Decision | Why |
 |---|---|
 | Java 17, Spring Boot 4, HAPI FHIR R4 | The stack of the pipeline; HAPI's `RestfulServer` gives content negotiation, `Parameters` binding, `OperationOutcome` errors and a CapabilityStatement that lists the operations from the code |
-| Everything in memory, read at startup (and on an explicit reload) | The data is a sample or one release; a terminology server for a full SNOMED CT with hierarchies would need an index or database, which this one deliberately does not have |
+| Everything in memory, read at startup (and on an explicit reload) | The data is a sample or one release; a terminology server for a full SNOMED CT release with hierarchies would need an index or database, which this one deliberately does not have |
 | Samples as plain CSV, releases in their official formats | A sample is easy to check and extend by hand; a release needs no conversion |
 | A release replaces the sample of that system | Mixing sample and release concepts would make displays and counts depend on which file won |
 | ValueSets and ConceptMaps are FHIR JSON files | They are the artefacts people exchange and review; adding one means adding a file |
@@ -71,4 +71,4 @@ curl "http://localhost:8080/fhir/ConceptMap/\$translate?system=http://hospital.e
 
 ## What a production deployment would add
 
-Authentication and TLS (the reload endpoint above in particular); an index or database for a full release with hierarchies (`$subsumes`, `is-a` filters); several versions of a code system; a reload without restart; terminology capabilities; a reviewed, licensed ICD-10-GM to SNOMED CT map instead of the example.
+Authentication and TLS (the reload endpoint above in particular); an index or database for a full release with hierarchies (`$subsumes`, `is-a` filters); several versions of a code system; a reload without restart; terminology capabilities.

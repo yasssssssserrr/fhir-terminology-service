@@ -25,7 +25,7 @@ class ReleaseReadersTest {
     void readsOnlyActiveEnglishFullySpecifiedNamesWithoutSemanticTag() throws IOException {
         try (var in = Files.newBufferedReader(RELEASE.resolve("snomed/sct2_Description_Snapshot-en_FIXTURE.txt"))) {
             assertThat(ReleaseReaders.snomed(in)).containsOnly(
-                    org.assertj.core.api.Assertions.entry("73211009", "Diabetes mellitus"),
+                    org.assertj.core.api.Assertions.entry("99999001", "Fixture concept"),
                     org.assertj.core.api.Assertions.entry("22222222", "Fixture finding (with (nested) tag)"));
         }
     }

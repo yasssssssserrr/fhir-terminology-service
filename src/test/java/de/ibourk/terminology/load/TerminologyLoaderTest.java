@@ -14,7 +14,7 @@ class TerminologyLoaderTest {
         TerminologyStore store = TerminologyLoader.load(null);
         assertThat(store.codeSystems()).extracting(c -> c.version()).containsOnly("sample");
         assertThat(store.codeSystem(TerminologyLoader.LOINC).orElseThrow().concepts()).hasSize(29);
-        assertThat(store.codeSystem(TerminologyLoader.SNOMED).orElseThrow().concepts()).hasSize(23);
+        assertThat(store.codeSystem(TerminologyLoader.SNOMED)).isEmpty();
         assertThat(store.codeSystem(TerminologyLoader.ICD10GM).orElseThrow().concepts()).hasSize(21);
     }
 

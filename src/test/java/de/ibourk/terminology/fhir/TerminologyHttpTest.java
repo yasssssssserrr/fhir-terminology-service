@@ -103,8 +103,8 @@ class TerminologyHttpTest {
 
     @Test
     void filtersByTextInCodeOrDisplay() throws Exception {
-        ValueSet vs = parse(ValueSet.class, get(expand("ckd-snomed", "?filter=STAGE%203")));
-        assertThat(vs.getExpansion().getContains()).extracting(c -> c.getCode()).containsExactly("433144002");
+        ValueSet vs = parse(ValueSet.class, get(expand("ckd-icd10gm", "?filter=STADIUM%203")));
+        assertThat(vs.getExpansion().getContains()).extracting(c -> c.getCode()).containsExactly("N18.3");
         ValueSet byCode = parse(ValueSet.class, get(expand("ckd-icd10gm", "?filter=N18.8")));
         assertThat(byCode.getExpansion().getContains()).extracting(c -> c.getCode()).containsExactly("N18.80", "N18.89");
     }
@@ -113,10 +113,10 @@ class TerminologyHttpTest {
     void expandsAWholeCodeSystemIncludeAndSupportsPostWithParameters() throws Exception {
         String body = """
                 {"resourceType":"Parameters","parameter":[
-                  {"name":"url","valueUri":"%s/ValueSet/snomed-all"},{"name":"count","valueInteger":2}]}
+                  {"name":"url","valueUri":"%s/ValueSet/ckd-icd10gm"},{"name":"count","valueInteger":2}]}
                 """.formatted(BASE_URL);
         ValueSet vs = parse(ValueSet.class, post("ValueSet/$expand", body));
-        assertThat(vs.getExpansion().getTotal()).isEqualTo(23);
+        assertThat(vs.getExpansion().getTotal()).isEqualTo(8);
         assertThat(vs.getExpansion().getContains()).hasSize(2);
     }
 
@@ -179,9 +179,9 @@ class TerminologyHttpTest {
     void validatesACodingPostedAsParameters() throws Exception {
         String body = """
                 {"resourceType":"Parameters","parameter":[
-                  {"name":"url","valueUri":"%s/ValueSet/ckd-snomed"},
-                  {"name":"coding","valueCoding":{"system":"%s","code":"709044004"}}]}
-                """.formatted(BASE_URL, SNOMED);
+                  {"name":"url","valueUri":"%s/ValueSet/ckd-icd10gm"},
+                  {"name":"coding","valueCoding":{"system":"%s","code":"N18.3"}}]}
+                """.formatted(BASE_URL, ICD);
         assertThat(param(parse(Parameters.class, post("ValueSet/$validate-code", body)), "result")).isEqualTo("true");
     }
 
@@ -197,8 +197,7 @@ class TerminologyHttpTest {
         Parameters loinc = parse(Parameters.class, get("CodeSystem/$lookup?system=" + q(LOINC) + "&code=2339-0"));
         assertThat(param(loinc, "display")).isEqualTo("Glucose [Mass/volume] in Blood");
         assertThat(param(loinc, "version")).isEqualTo("sample");
-        Parameters snomed = parse(Parameters.class, get("CodeSystem/$lookup?system=" + q(SNOMED) + "&code=709044004"));
-        assertThat(param(snomed, "display")).isEqualTo("Chronic kidney disease");
+        assertThat(get("CodeSystem/$lookup?system=" + q(SNOMED) + "&code=709044004").statusCode()).isEqualTo(404);
         Parameters icd = parse(Parameters.class, get("CodeSystem/$lookup?system=" + q(ICD) + "&code=U07.1"));
         assertThat(param(icd, "display")).isEqualTo("COVID-19, Virus nachgewiesen");
         assertThat(param(icd, "name")).isEqualTo("ICD-10-GM");
@@ -255,24 +254,6 @@ class TerminologyHttpTest {
     }
 
     @Test
-    void translatesIcd10gmToSnomedWithTheExampleMapByUrlAndByInstance() throws Exception {
-        String url = BASE_URL + "/ConceptMap/icd10gm-to-snomed-example";
-        Parameters byUrl = parse(Parameters.class,
-                get("ConceptMap/$translate?url=" + q(url) + "&system=" + q(ICD) + "&code=N18.3"));
-        var match = byUrl.getParameter("match").getPart();
-        assertThat(match.get(0).getValue().primitiveValue()).isEqualTo("equivalent");
-        var concept = (org.hl7.fhir.r4.model.Coding) match.get(1).getValue();
-        assertThat(concept.getSystem()).isEqualTo(SNOMED);
-        assertThat(concept.getCode()).isEqualTo("433144002");
-        assertThat(concept.getDisplay()).isEqualTo("Chronic kidney disease stage 3");
-        assertThat(match.get(2).getValue().primitiveValue()).isEqualTo(url);
-
-        Parameters byId = parse(Parameters.class,
-                get("ConceptMap/icd10gm-to-snomed-example/$translate?system=" + q(ICD) + "&code=E87.1"));
-        assertThat(byId.getParameter("match").getPart().get(0).getValue().primitiveValue()).isEqualTo("narrower");
-    }
-
-    @Test
     void aCodeWithoutAMappingAndAWrongTargetSystemGiveResultFalse() throws Exception {
         assertThat(param(parse(Parameters.class, get("ConceptMap/$translate?system=" + q(ICD) + "&code=N18.80")), "result"))
                 .isEqualTo("false");
@@ -296,7 +277,7 @@ class TerminologyHttpTest {
         Parameters bySystem = parse(Parameters.class, get("CodeSystem/$validate-code?system=" + q(ICD)
                 + "&code=N18.3&display=" + q(" chronische nierenkrankheit,  STADIUM 3")));
         assertThat(param(bySystem, "result")).isEqualTo("true");
-        Parameters byId = parse(Parameters.class, get("CodeSystem/snomed-ct/$validate-code?code=709044004"));
+        Parameters byId = parse(Parameters.class, get("CodeSystem/icd-10-gm/$validate-code?code=N18.3"));
         assertThat(param(byId, "result")).isEqualTo("true");
     }
 
@@ -368,29 +349,6 @@ class TerminologyHttpTest {
         assertThat(param(none, "message")).contains("(reverse)");
     }
 
-    @Test
-    void reverseTranslateTurnsTheEquivalenceAround() throws Exception {
-        Parameters eq = parse(Parameters.class, get("ConceptMap/$translate?system=" + q(SNOMED) + "&code=433144002&reverse=true"));
-        assertThat(concepts(eq).get(0).getCode()).isEqualTo("N18.3");
-        assertThat(concepts(eq).get(0).getDisplay()).isEqualTo("Chronische Nierenkrankheit, Stadium 3");
-        assertThat(eq.getParameter("match").getPart().get(0).getValue().primitiveValue()).isEqualTo("equivalent");
-        // E87.1 -> 89627008 is "narrower", so the way back is "wider"; E78.0 -> 13644009 is "wider", back is "narrower"
-        Parameters back = parse(Parameters.class, get("ConceptMap/$translate?system=" + q(SNOMED) + "&code=89627008&reverse=true"));
-        assertThat(back.getParameter("match").getPart().get(0).getValue().primitiveValue()).isEqualTo("wider");
-        Parameters back2 = parse(Parameters.class, get("ConceptMap/$translate?system=" + q(SNOMED) + "&code=13644009&reverse=true"));
-        assertThat(back2.getParameter("match").getPart().get(0).getValue().primitiveValue()).isEqualTo("narrower");
-    }
-
-    @Test
-    void reverseTranslateByInstanceAndPost() throws Exception {
-        String body = """
-                {"resourceType":"Parameters","parameter":[
-                  {"name":"system","valueUri":"%s"},{"name":"code","valueCode":"709044004"},{"name":"reverse","valueBoolean":true}]}
-                """.formatted(SNOMED);
-        Parameters out = parse(Parameters.class, post("ConceptMap/icd10gm-to-snomed-example/$translate", body));
-        assertThat(concepts(out)).extracting(c -> c.getCode()).containsExactly("N18.9");
-    }
-
     // ---- ValueSet filters over HTTP
 
     @Test
@@ -420,7 +378,7 @@ class TerminologyHttpTest {
     @Test
     void searchesResourcesByUrl() throws Exception {
         var bundle = FHIR.newJsonParser().parseResource(org.hl7.fhir.r4.model.Bundle.class,
-                get("ValueSet?url=" + q(BASE_URL + "/ValueSet/ckd-snomed")).body());
+                get("ValueSet?url=" + q(BASE_URL + "/ValueSet/ckd-icd10gm")).body());
         assertThat(bundle.getEntry()).hasSize(1);
         assertThat(List.of(get("ConceptMap").statusCode(), get("CodeSystem").statusCode())).containsOnly(200);
     }

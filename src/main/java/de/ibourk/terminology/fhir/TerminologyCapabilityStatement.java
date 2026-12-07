@@ -27,7 +27,7 @@ class TerminologyCapabilityStatement extends ServerCapabilityStatementProvider {
         cs.setExperimental(true);
         cs.setPublisher("Yasser Ibourk");
         cs.setDescription("Small FHIR R4 terminology server: ValueSet $expand and $validate-code, CodeSystem $lookup, "
-                + "ConceptMap $translate over LOINC, SNOMED CT and ICD-10-GM. Not implemented: $subsumes, $closure, "
+                + "ConceptMap $translate over LOINC and ICD-10-GM samples, and SNOMED CT when a release is supplied. Not implemented: $subsumes, $closure, "
                 + "hierarchies, properties, designations, multiple versions, value set filters and exclusions. Code "
                 + "systems: " + describe() + ".");
         return cs;

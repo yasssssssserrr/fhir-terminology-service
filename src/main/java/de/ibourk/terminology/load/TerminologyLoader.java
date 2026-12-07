@@ -53,7 +53,7 @@ public final class TerminologyLoader {
                     "This material includes SNOMED Clinical Terms (SNOMED CT), which is used by permission of SNOMED "
                             + "International. SNOMED CT is a registered trademark of SNOMED International. Use in Germany "
                             + "requires an affiliate licence from the National Release Center at BfArM.",
-                    "snomed", "sct2_Description_Snapshot*.txt", "snomed.csv"),
+                    "snomed", "sct2_Description_Snapshot*.txt", null), // no bundled sample: licensed release only
             new Spec(Kind.ICD10GM, "icd-10-gm", ICD10GM, "ICD_10_GM", "ICD-10-GM",
                     "ICD-10-GM, Bundesinstitut fuer Arzneimittel und Medizinprodukte (BfArM). Use is subject to the "
                             + "BfArM terms of use.",
@@ -62,7 +62,10 @@ public final class TerminologyLoader {
     /** @param releaseDir folder with licensed releases, or null to serve the samples only */
     public static TerminologyStore load(Path releaseDir) throws IOException {
         List<CodeSystemData> codeSystems = new ArrayList<>();
-        for (Spec spec : SPECS) codeSystems.add(loadCodeSystem(spec, releaseDir));
+        for (Spec spec : SPECS) {
+            CodeSystemData cs = loadCodeSystem(spec, releaseDir);
+            if (cs != null) codeSystems.add(cs);
+        }
 
         List<ValueSet> valueSets = new ArrayList<>();
         for (Resource r : classpath("classpath:terminology/valuesets/*.json")) {
@@ -98,6 +101,9 @@ public final class TerminologyLoader {
             description = "User-supplied release loaded from " + file.getFileName() + ": " + concepts.size()
                     + " concepts, no hierarchy and no properties.";
             LOG.info("{}: loaded {} concepts from {}", spec.title(), concepts.size(), file);
+        } else if (spec.sample() == null) {
+            LOG.info("{}: no release supplied and no bundled sample, not served", spec.title());
+            return null;
         } else {
             try (Reader in = reader(new org.springframework.core.io.ClassPathResource(
                     "terminology/sample/" + spec.sample()).getInputStream())) {
@@ -132,7 +138,11 @@ public final class TerminologyLoader {
     }
 
     private static Resource[] classpath(String pattern) throws IOException {
-        return new PathMatchingResourcePatternResolver().getResources(pattern);
+        try {
+            return new PathMatchingResourcePatternResolver().getResources(pattern);
+        } catch (java.io.FileNotFoundException e) {
+            return new Resource[0]; // a folder with no bundled resources, e.g. conceptmaps/ now that no example map ships
+        }
     }
 
     private static <T extends org.hl7.fhir.instance.model.api.IBaseResource> List<T> parseFolder(Class<T> type, Path folder)
