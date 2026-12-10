@@ -26,7 +26,7 @@ java -jar babelfsh-v2.3.2.jar convert -i babelfsh -o target/babelfsh
 
 - **ICD-10-GM metadata:** url, version (`user-supplied`, as the service serves a ClaML release), name, title, status and copyright, as written in the FSH.
 - **ICD-10-GM codes and displays** of the two categories, except the display below.
-- **ConceptMap:** all 41 approved mappings: source system, source code and display, target system, target code, equivalence. The pending row is left out on both sides.
+- **ConceptMap:** all 41 approved mappings: source system, source code and display, target system, target code, equivalence. The pending row is left out on both sides. Resource-level metadata of the ConceptMaps (url, title, the top-level `target` the service sets) is not compared, since the shapes differ anyway.
 
 ## What differed
 
@@ -47,7 +47,7 @@ Not reported upstream yet. Each is reproducible with the files in `babelfsh/`.
 2. **`--fhir-compatibility=R5` cannot be used.** In `CsvConceptMapPlugin.validateDependentArguments` the R5 branch fails with *Cannot specify --relationship-column-r5/--fixed-relationship-r5 if only R5 is supported* when a relationship is given (tried), and, from the source, with *Must specify …* when none is. Reproduce: replace `R4` by `R5` and `--fixed-equivalence-r4=equivalent` by `--fixed-relationship-r5=equivalent` in the RuleSet.
 3. **Only one ConceptMap `Instance` per file.** `FshGrammarService.exitInstance` does not reset the current resource, unlike `exitCodeSystem`, so a second `Instance` in the same file fails with *Unable to parse FSH. Mode is already set to ConceptMap*. That is why the four maps are four files.
 
-Error messages that did not help:
+Errors and messages on the way:
 
 - A ClaML file without `ClassKinds`/`RubricKinds` (the original fixture of this repository, which the ClaML DTD does not allow but the service read) ends in a `NullPointerException`: *Cannot invoke "…RubricKinds.getRubricKind()" because the return value of "…ClaML.getRubricKinds()" is null*. I added the elements the DTD requires (`Identifier`, `Title`, `ClassKinds`, `RubricKinds`) and `SuperClass`/`SubClass` to the fixture.
 - The plugin comment placed before the `CodeSystem:` line gives an ANTLR *extraneous input* message and then *does not have a plugin comment*. It has to come inside the CodeSystem (or a RuleSet it inserts), after the header.
