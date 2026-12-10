@@ -2,14 +2,29 @@
 <!DOCTYPE ClaML SYSTEM "ClaML.dtd">
 <ClaML version="2.0.0">
   <Meta name="titleLong" value="ICD-10-GM test fixture"/>
+  <Identifier authority="fixture" uid="icd10gm-fixture"/>
+  <Title name="ICD-10-GM" version="fixture">ICD-10-GM test fixture</Title>
+  <ClassKinds>
+    <ClassKind name="chapter"/>
+    <ClassKind name="block"/>
+    <ClassKind name="category"/>
+  </ClassKinds>
+  <RubricKinds>
+    <RubricKind name="preferred" inherited="false"/>
+    <RubricKind name="inclusion" inherited="false"/>
+  </RubricKinds>
   <Class code="IV" kind="chapter">
+    <SubClass code="E11"/>
     <Rubric kind="preferred"><Label xml:lang="de">Fixture Kapitel</Label></Rubric>
   </Class>
   <Class code="E11" kind="category">
+    <SuperClass code="IV"/>
+    <SubClass code="E11.9"/>
     <Rubric kind="preferred"><Label xml:lang="de">Fixture Kategorie</Label></Rubric>
     <Rubric kind="inclusion"><Label xml:lang="de">Nicht der bevorzugte Text</Label></Rubric>
   </Class>
   <Class code="E11.9" kind="category">
+    <SuperClass code="E11"/>
     <Rubric kind="preferred"><Label xml:lang="de">Fixture   Kode mit <Reference>Verweis</Reference> und
       Zeilenumbruch</Label></Rubric>
   </Class>
