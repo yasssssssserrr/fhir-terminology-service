@@ -1,0 +1,19 @@
+# AWS Lambda variant of the image, serving only the bundled samples. Build from a clean checkout:
+#   docker build --platform linux/amd64 --provenance=false -f Dockerfile.lambda -t <ecr-repository-url>:latest .
+# The Lambda Web Adapter forwards function URL requests to port 8080.
+FROM eclipse-temurin:17-jdk-noble AS build
+WORKDIR /src
+COPY .mvn/ .mvn/
+COPY mvnw pom.xml ./
+RUN ./mvnw -B -q dependency:go-offline
+COPY src/ src/
+# the tests run in CI
+RUN ./mvnw -B -q package -DskipTests
+
+FROM eclipse-temurin:17-jre-noble
+COPY --from=public.ecr.aws/awsguru/aws-lambda-adapter:0.9.1 /lambda-adapter /opt/extensions/lambda-adapter
+COPY --from=build /src/target/fhir-terminology-service-0.1.0.jar /app/app.jar
+ENV AWS_LWA_PORT=8080 \
+    AWS_LWA_READINESS_CHECK_PATH=/fhir/metadata \
+    AWS_LWA_ASYNC_INIT=true
+ENTRYPOINT ["java", "-XX:+UseSerialGC", "-XX:TieredStopAtLevel=1", "-jar", "/app/app.jar"]

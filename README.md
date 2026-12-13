@@ -16,6 +16,8 @@ It is the terminology step for the [HL7 v2 → FHIR → OMOP pipeline](https://g
 
 **Stack:** Java 17, Spring Boot 4, HAPI FHIR 9 (R4 server)
 
+**[Live demo](https://ulplk6cfsuuashtrii6wpip27e0hrjeq.lambda-url.eu-north-1.on.aws/fhir/metadata)** on AWS Lambda, with the bundled samples only. The first request after a quiet period takes longer.
+
 ## The data is a sample
 
 LOINC, SNOMED CT and ICD-10-GM are licensed. **This repository contains only a small sample of LOINC and ICD-10-GM, not the code systems, and no SNOMED CT content at all.** SNOMED CT is served only from a release you are licensed for. The service is meant to run on a release you download yourself (next section).
@@ -85,6 +87,16 @@ curl "$B/ConceptMap/\$translate?system=http://loinc.org&code=4548-4&reverse=true
 Operations also take `POST` with a `Parameters` resource, and the type-level calls take `url=` to name the value set or concept map (`ValueSet/{id}/$expand` works as well). `CodeSystem`, `ValueSet` and `ConceptMap` can be read by id and searched by `url`. Responses are `application/fhir+json` by default; errors are `OperationOutcome`s (404 unknown value set, code or system, 400 missing parameters, 422 an expansion that is too large without `count` or an unsupported value set construct).
 
 `$translate` returns one `match` per mapping. Besides `equivalence`, `concept` and `source`, a match carries a `comment` part with the mapping's comment, which for the laboratory mappings is the UCUM unit. R4 does not define that part for `$translate`; strict clients ignore it. With `reverse=true`, `system` and `code` are a target code, the matches are source codes, `targetsystem` restricts their system, and `wider` and `narrower` are swapped.
+
+### AWS Lambda
+
+The live demo runs [Dockerfile.lambda](Dockerfile.lambda) (the same jar behind the AWS Lambda Web Adapter) with 1024 MB, a 60 second timeout and a function URL. It is public and has no authentication, so no licensed release goes into it. Build from a clean checkout:
+
+```bash
+docker build --platform linux/amd64 --provenance=false -f Dockerfile.lambda -t <ecr-repository-url>:latest .
+docker push <ecr-repository-url>:latest
+aws lambda update-function-code --function-name fhir-terminology --image-uri <ecr-repository-url>:latest
+```
 
 ### What is served
 
