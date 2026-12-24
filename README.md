@@ -60,7 +60,7 @@ or, with Java 17+:
 ./mvnw spring-boot:run
 ```
 
-The server listens on <http://localhost:8080/fhir>.
+The server listens on <http://localhost:8080/fhir>. A small page at <http://localhost:8080> has one form per operation and shows the request and the response; its look follows [DESIGN.md](DESIGN.md). Like the API, it has no authentication.
 
 ```bash
 B=http://localhost:8080/fhir
@@ -114,7 +114,7 @@ aws lambda update-function-code --function-name fhir-terminology --image-uri <ec
 ./mvnw verify
 ```
 
-54 tests: the CSV, RF2 and ClaML readers on small fixtures in the official file formats, the consistency of the samples (every referenced code exists), the loader on a release folder and on a generated 200,000-row `Loinc.csv`, value set filters and excludes, reload and failed reload, forward and reverse translation (the narrower-to-wider swap on a fake-id fixture map), and HTTP tests against the running server on a random port for every operation, its error cases (unknown value set, code and system, missing parameters, negative paging), `POST` with `Parameters`, the CapabilityStatement, and a server started on a release folder. CI runs the build and a Docker Compose smoke test of the operations.
+55 tests: the CSV, RF2 and ClaML readers on small fixtures in the official file formats, the consistency of the samples (every referenced code exists), the loader on a release folder and on a generated 200,000-row `Loinc.csv`, value set filters and excludes, reload and failed reload, forward and reverse translation (the narrower-to-wider swap on a fake-id fixture map), and HTTP tests against the running server on a random port for every operation, its error cases (unknown value set, code and system, missing parameters, negative paging), `POST` with `Parameters`, the CapabilityStatement, and a server started on a release folder, and the web page being served. CI runs the build and a Docker Compose smoke test of the operations.
 
 [BabelFSH](docs/BABELFSH.md) converts the ClaML fixture and the lab mapping table in a separate CI job, and a test compares the result with this service's own readers; the differences and three BabelFSH bugs found are written down there.
 

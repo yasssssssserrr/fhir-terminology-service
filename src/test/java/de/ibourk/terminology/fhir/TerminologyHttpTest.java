@@ -62,6 +62,17 @@ class TerminologyHttpTest {
         return "ValueSet/" + id + "/$expand" + query;
     }
 
+    // ---- web page
+
+    @Test
+    void servesTheWebPageAtTheRoot() throws Exception {
+        for (var path : new String[] {"/", "/app.css", "/app.js"}) {
+            var response = http.send(HttpRequest.newBuilder(URI.create("http://localhost:" + port + path)).build(),
+                    HttpResponse.BodyHandlers.ofString());
+            assertThat(response.statusCode()).as(path).isEqualTo(200);
+        }
+    }
+
     // ---- CapabilityStatement
 
     @Test

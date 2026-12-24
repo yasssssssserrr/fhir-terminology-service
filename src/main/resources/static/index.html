@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FHIR terminology service</title>
+  <link rel="stylesheet" href="app.css">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <header>
+    <span class="product">FHIR terminology service</span>
+    <a href="fhir/metadata">CapabilityStatement</a>
+  </header>
+  <main>
+    <h1>Look up, check and translate codes</h1>
+    <p class="lead">Each form calls one FHIR R4 operation of this server and shows the request and the response.</p>
+    <nav aria-label="Operations">
+      <a href="#lookup">$lookup</a>
+      <a href="#validate">$validate-code</a>
+      <a href="#expand">$expand</a>
+      <a href="#translate">$translate</a>
+    </nav>
+
+    <form id="lookup">
+      <label>Code system <select name="system" data-source="codesystems"></select></label>
+      <label>Code <input name="code" required value="4548-4" autocomplete="off" spellcheck="false"></label>
+      <button>Look up</button>
+    </form>
+
+    <form id="validate" hidden>
+      <label>Check against
+        <select name="scope">
+          <option value="CodeSystem">the code system</option>
+        </select>
+      </label>
+      <label>Code system <select name="system" data-source="codesystems"></select></label>
+      <label>Code <input name="code" required value="4548-4" autocomplete="off" spellcheck="false"></label>
+      <label>Display (optional) <input name="display" autocomplete="off"></label>
+      <button>Validate</button>
+    </form>
+
+    <form id="expand" hidden>
+      <label>Value set <select name="url" data-source="valuesets"></select></label>
+      <label>Text filter (optional) <input name="filter" autocomplete="off"></label>
+      <label>Maximum concepts <input name="count" type="number" min="1" max="1000" value="50" required></label>
+      <button>Expand</button>
+    </form>
+
+    <form id="translate" hidden>
+      <label>From system <select name="system"></select></label>
+      <label>Code <input name="code" required value="HBA1C" autocomplete="off" spellcheck="false"></label>
+      <label class="check"><input type="checkbox" name="reverse"> Reverse: from LOINC back to local codes</label>
+      <button>Translate</button>
+    </form>
+
+    <section id="result" aria-live="polite"></section>
+  </main>
+  <footer>The bundled data is a small sample, not the complete code systems. See the CodeSystem resources for licence and copyright statements.</footer>
+  <script src="app.js"></script>
+</body>
+</html>
